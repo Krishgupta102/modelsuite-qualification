@@ -21,12 +21,13 @@ const getAllTasks = async (req, res) => {
 // @access Admin
 const getTaskById = async (req, res) => {
   try {
-    // — will throw a CastError from Mongoose instead of a clean 400
     const task = await Task.findById(req.params.id)
       .populate('assignedTo', 'name email')
       .populate('createdBy', 'name');
 
-    if (!task) return res.status(404).json({ message: 'Task not found' });
+    if (!task) {
+      return res.status(404).json({ message: 'Task not found' });
+    }
 
     res.json(task);
   } catch (error) {
@@ -40,10 +41,25 @@ const getTaskById = async (req, res) => {
 const createTask = async (req, res) => {
   const { title, description, status, assignedTo, dueDate } = req.body;
 
+  const cleanTitle = title?.trim();
+  const cleanDescription = description?.trim();
+
+  if (!cleanTitle) {
+    return res.status(400).json({
+      message: 'Title is required',
+    });
+  }
+
+  if (!cleanDescription) {
+    return res.status(400).json({
+      message: 'Description is required',
+    });
+  }
+
   try {
     const task = await Task.create({
-      title,
-      description,
+      title: cleanTitle,
+      description: cleanDescription,
       status,
       assignedTo: assignedTo || null,
       dueDate,
@@ -52,7 +68,9 @@ const createTask = async (req, res) => {
 
     res.status(201).json(task);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({
+      message: error.message,
+    });
   }
 };
 
@@ -62,8 +80,11 @@ const createTask = async (req, res) => {
 const updateTask = async (req, res) => {
   try {
     const task = await Task.findById(req.params.id);
-    if (!task) return res.status(404).json({ message: 'Task not found' });
-    // including internal fields like createdBy or __v
+
+    if (!task) {
+      return res.status(404).json({ message: 'Task not found' });
+    }
+
     const updated = await Task.findByIdAndUpdate(
       req.params.id,
       { ...req.body },
@@ -82,8 +103,11 @@ const updateTask = async (req, res) => {
 const deleteTask = async (req, res) => {
   try {
     const task = await Task.findById(req.params.id);
-    if (!task) return res.status(404).json({ message: 'Task not found' });
-    // — orphaned Submission documents remain in DB after task deletion
+
+    if (!task) {
+      return res.status(404).json({ message: 'Task not found' });
+    }
+
     await Task.findByIdAndDelete(req.params.id);
 
     res.json({ message: 'Task deleted' });
@@ -92,4 +116,10 @@ const deleteTask = async (req, res) => {
   }
 };
 
-module.exports = { getAllTasks, getTaskById, createTask, updateTask, deleteTask };
+module.exports = {
+  getAllTasks,
+  getTaskById,
+  createTask,
+  updateTask,
+  deleteTask,
+};
