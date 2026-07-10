@@ -22,22 +22,30 @@ const IconPlus = () => (
 
 const AdminDashboard = () => {
   const [tasks, setTasks]           = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [showCreate, setShowCreate] = useState(false);
   const [editTask, setEditTask]     = useState(null);
   const [search, setSearch]         = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
 
-  const loadTasks = async () => {
-    try {
-      const { data } = await fetchAllTasks();
-      setTasks(data);
-    } catch {
-      alert('Failed to load tasks');
-    }
-  };
+  const loadTasks = async (page = currentPage) => {
+  try {
+    const { data } = await fetchAllTasks(page);
+
+    setTasks(data.tasks);
+    setCurrentPage(data.currentPage);
+    setTotalPages(data.totalPages);
+
+  } catch {
+    alert('Failed to load tasks');
+  }
+};
 
   // eslint-disable-next-line
-  useEffect(() => { loadTasks(); }, []);
+  useEffect(() => {
+    loadTasks(currentPage);
+  }, [currentPage]);
 
   const stats = {
     total:     tasks.length,
@@ -157,6 +165,31 @@ const AdminDashboard = () => {
           </div>
 
           <TasksTable tasks={filteredTasks} onEdit={setEditTask} onRefresh={loadTasks} />
+
+          {/* Pagination */}
+          <div className="flex justify-end items-center gap-3 mt-5">
+
+            <button
+              disabled={currentPage === 1}
+              onClick={() => setCurrentPage(currentPage - 1)}
+              className="px-3 py-2 rounded bg-[#1F2937] text-white disabled:opacity-40"
+            >
+              Previous
+            </button>
+
+            <span className="text-gray-400 text-sm">
+              Page {currentPage} of {totalPages}
+            </span>
+
+            <button
+              disabled={currentPage === totalPages}
+              onClick={() => setCurrentPage(currentPage + 1)}
+              className="px-3 py-2 rounded bg-[#1F2937] text-white disabled:opacity-40"
+            >
+              Next
+            </button>
+
+          </div>
         </div>
       </main>
 

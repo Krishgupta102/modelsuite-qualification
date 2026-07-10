@@ -84,10 +84,14 @@ const TalentSidebar = () => {
           </div>
 
           <button
-            onClick={() => { logout(); navigate('/login'); }}
-            title="Sign out"
-            className="logout-btn">
+            onClick={() => {
+              logout();
+              navigate('/login');
+            }}
+            className="logout-btn"
+          >
             <IconLogout />
+            <span>Logout</span>
           </button>
         </div>
       </div>
