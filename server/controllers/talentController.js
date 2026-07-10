@@ -54,7 +54,7 @@ const claimTask = async (req, res) => {
 
     if (!task) {
       return res.status(400).json({
-        message: 'Task is no longer available or does not exist',
+        message: 'Task is no longer available',
       });
     }
 
